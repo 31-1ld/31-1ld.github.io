@@ -377,6 +377,118 @@
                 font-size: 14px;
             }
         }
+        .install-help {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(8, 25, 48, 0.58);
+            -webkit-backdrop-filter: blur(3px);
+            backdrop-filter: blur(3px);
+        }
+        .install-help[hidden] {
+            display: none;
+        }
+        .install-help-card {
+            width: min(100%, 460px);
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            padding: 24px;
+            border-radius: 18px;
+            background: #fff;
+            color: #26384c;
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.3);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .install-help-icon {
+            display: block;
+            width: 64px;
+            height: 64px;
+            margin-bottom: 12px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(11, 85, 168, 0.25);
+        }
+        .install-help-card h2 {
+            margin: 0 0 8px;
+            padding: 0;
+            border: 0;
+            color: #15365c;
+            font-size: 22px;
+            line-height: 1.25;
+        }
+        .install-help-card p {
+            margin: 0 0 14px;
+            color: #34475b;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        .install-steps {
+            margin: 0 0 18px;
+        }
+        .install-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 0 0 10px;
+            color: #26384c;
+            font-size: 15px;
+            line-height: 1.45;
+        }
+        .install-step-no {
+            display: flex;
+            flex: 0 0 24px;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            margin-top: 1px;
+            border-radius: 50%;
+            background: #e3eefb;
+            color: #0b55a8;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .install-help-close {
+            width: 100%;
+            padding: 12px 16px;
+            border: 0;
+            border-radius: 10px;
+            background: #0b55a8;
+            color: #fff;
+            font: 600 15px/1.2 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            cursor: pointer;
+        }
+        .install-help-close:hover {
+            background: #083f80;
+        }
+        .install-help-close:focus-visible {
+            outline: 3px solid rgba(11, 85, 168, 0.4);
+            outline-offset: 3px;
+        }
+        @media (max-width: 600px) {
+            .install-help {
+                padding: 14px;
+            }
+            .install-help-card {
+                padding: 20px;
+                border-radius: 16px;
+            }
+            .install-help-card h2 {
+                font-size: 20px;
+            }
+        }
+        @media (display-mode: standalone) {
+            .install-app {
+                display: none !important;
+            }
+        }
     </style>
     <meta name="theme-color" content="#0b55a8">
     <meta name="application-name" content="Группа 31/1ЛД">
@@ -386,7 +498,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 </head>
 <body>
     <div class="notice">
@@ -562,6 +674,16 @@
     </div>
     <button type="button" class="install-app" id="install-app" hidden>📲 Установить приложение</button>
 
+    <div class="install-help" id="install-help" hidden>
+        <div class="install-help-card" role="dialog" aria-modal="true" aria-labelledby="install-help-title" aria-describedby="install-help-intro">
+            <img class="install-help-icon" src="icon-192.png" width="64" height="64" alt="">
+            <h2 id="install-help-title">Установить приложение</h2>
+            <p id="install-help-intro"></p>
+            <div class="install-steps" id="install-help-steps"></div>
+            <button type="button" class="install-help-close" id="install-help-close">Понятно</button>
+        </div>
+    </div>
+
     <script>
         (() => {
             if ('serviceWorker' in navigator) {
@@ -570,8 +692,134 @@
                 });
             }
 
-            let deferredInstallPrompt = null;
             const installButton = document.getElementById('install-app');
+            const installHelp = document.getElementById('install-help');
+            const installHelpIntro = document.getElementById('install-help-intro');
+            const installHelpSteps = document.getElementById('install-help-steps');
+            const installHelpClose = document.getElementById('install-help-close');
+
+            let deferredInstallPrompt = null;
+            let lastFocused = null;
+
+            const ua = navigator.userAgent || '';
+            const isIOS = /iPad|iPhone|iPod/.test(ua) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isAndroid = /Android/i.test(ua);
+            const isFirefox = /Firefox|FxiOS/i.test(ua);
+            const isOtherIOSBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|GSA/i.test(ua);
+            const isSafari = /Safari/i.test(ua) && !/Chrome|CriOS|Chromium|Edg|OPR|Opera|YaBrowser|Android|Firefox|FxiOS/i.test(ua);
+            const isMac = /Macintosh/i.test(ua) && !isIOS;
+
+            function isStandalone() {
+                return window.matchMedia('(display-mode: standalone)').matches ||
+                    window.matchMedia('(display-mode: minimal-ui)').matches ||
+                    window.navigator.standalone === true;
+            }
+
+            function installGuide() {
+                if (isIOS) {
+                    return {
+                        intro: isOtherIOSBrowser
+                            ? 'На iPhone и iPad установка выполняется через Safari. Откройте эту страницу в Safari и нажмите:'
+                            : 'В Safari нажмите:',
+                        steps: [
+                            'Кнопку «Поделиться» (квадрат со стрелкой вверх).',
+                            '«На экран „Домой“».',
+                            '«Добавить» — на экране появится значок «Группа 31/1ЛД».'
+                        ]
+                    };
+                }
+                if (isFirefox && isAndroid) {
+                    return {
+                        intro: 'В Firefox откройте меню ⋮ и выберите «Добавить на главный экран».',
+                        steps: [
+                            'Ярлык появится на экране. В некоторых версиях Firefox он открывается как вкладка браузера.',
+                            'Для полноценного режима отдельного приложения используйте Chrome, Edge или Samsung Internet.'
+                        ]
+                    };
+                }
+                if (isFirefox) {
+                    return {
+                        intro: 'Firefox для компьютера не поддерживает установку сайтов как приложений.',
+                        steps: [
+                            'Чтобы пользоваться сайтом в отдельном окне, откройте его в Chrome, Edge, Opera или Safari.',
+                            'В мобильном Firefox можно добавить сайт на главный экран как ярлык.'
+                        ]
+                    };
+                }
+                if (isSafari && isMac) {
+                    return {
+                        intro: 'В Safari для macOS (Sonoma или новее) выберите:',
+                        steps: [
+                            'Меню «Файл» → «Добавить в Dock».',
+                            'Нажмите «Добавить» — приложение появится в Dock.'
+                        ]
+                    };
+                }
+                if (isAndroid) {
+                    return {
+                        intro: 'Откройте меню браузера (⋮ или ☰) и выберите:',
+                        steps: [
+                            '«Установить приложение» или «Добавить на главный экран».',
+                            'Подтвердите установку.'
+                        ]
+                    };
+                }
+                return {
+                    intro: 'Нажмите значок установки в адресной строке или откройте меню браузера и выберите:',
+                    steps: [
+                        '«Установить приложение» или «Установить этот сайт как приложение».',
+                        'Подтвердите установку.'
+                    ]
+                };
+            }
+
+            function openInstallHelp() {
+                const guide = installGuide();
+                installHelpIntro.textContent = guide.intro;
+                installHelpSteps.textContent = '';
+                guide.steps.forEach((text, index) => {
+                    const row = document.createElement('div');
+                    row.className = 'install-step';
+                    const number = document.createElement('span');
+                    number.className = 'install-step-no';
+                    number.textContent = String(index + 1);
+                    const label = document.createElement('span');
+                    label.textContent = text;
+                    row.appendChild(number);
+                    row.appendChild(label);
+                    installHelpSteps.appendChild(row);
+                });
+                lastFocused = document.activeElement;
+                installHelp.hidden = false;
+                document.body.style.overflow = 'hidden';
+                installHelpClose.focus();
+            }
+
+            function closeInstallHelp() {
+                installHelp.hidden = true;
+                document.body.style.overflow = '';
+                if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+            }
+
+            if (installHelpClose) {
+                installHelpClose.addEventListener('click', closeInstallHelp);
+            }
+            if (installHelp) {
+                installHelp.addEventListener('click', event => {
+                    if (event.target === installHelp) closeInstallHelp();
+                });
+            }
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && installHelp && !installHelp.hidden) closeInstallHelp();
+            });
+
+            if (installButton && !isStandalone()) {
+                if (isIOS) {
+                    installButton.textContent = /iPad/i.test(ua) ? '📲 Установить на iPad' : '📲 Установить на iPhone';
+                }
+                installButton.hidden = false;
+            }
 
             window.addEventListener('beforeinstallprompt', event => {
                 event.preventDefault();
@@ -581,13 +829,18 @@
 
             if (installButton) {
                 installButton.addEventListener('click', async () => {
-                    if (!deferredInstallPrompt) return;
-                    deferredInstallPrompt.prompt();
-                    try {
-                        await deferredInstallPrompt.userChoice;
-                    } catch (error) {}
+                    if (!deferredInstallPrompt) {
+                        openInstallHelp();
+                        return;
+                    }
+                    const promptEvent = deferredInstallPrompt;
                     deferredInstallPrompt = null;
-                    installButton.hidden = true;
+                    promptEvent.prompt();
+                    let accepted = false;
+                    try {
+                        accepted = (await promptEvent.userChoice).outcome === 'accepted';
+                    } catch (error) {}
+                    if (accepted) installButton.hidden = true;
                 });
             }
 
