@@ -690,7 +690,7 @@
             <h2>💻 Индиго</h2>
             <ul>
                 <li>
-                    <a href="http://87.76.9.177/" target="_blank">Тесты колледж</a>
+                    <a href="http://87.76.9.177/" id="link-college-tests" target="_blank">Тесты колледж</a>
                 </li>
             </ul>
         </div>
@@ -699,7 +699,7 @@
             <h2>🎓 Аккредитация</h2>
             <ul>
                 <li>
-                    <a href="https://reh2-mpe.mededtech.ru/login?redirect=/attempt-grid" target="_blank">Новый сайт для тестирования</a>
+                    <a href="https://reh2-mpe.mededtech.ru/login?redirect=/attempt-grid" id="link-new-testing-site" target="_blank">Новый сайт для тестирования</a>
                 </li>
             </ul>
         </div>
@@ -1032,6 +1032,24 @@
                         notifyStatus.textContent = 'Не удалось загрузить сервис уведомлений. Проверьте интернет и обновите страницу.';
                     }
                 }, 15000);
+            }
+
+            const collegeTestsLink = document.getElementById('link-college-tests');
+            if (collegeTestsLink) {
+                collegeTestsLink.addEventListener('click', () => {
+                    if (typeof window.ym === 'function') {
+                        window.ym(116473624, 'reachGoal', 'college_tests_click');
+                    }
+                });
+            }
+
+            const newTestingSiteLink = document.getElementById('link-new-testing-site');
+            if (newTestingSiteLink) {
+                newTestingSiteLink.addEventListener('click', () => {
+                    if (typeof window.ym === 'function') {
+                        window.ym(116473624, 'reachGoal', 'new_testing_site_click');
+                    }
+                });
             }
         })();
     </script>
