@@ -81,37 +81,180 @@
         .category {
             margin-top: 25px;
         }
-        .notice {
-            max-width: 832px;
-            margin: 0 auto 20px;
-            background: #0b55a8;
-            border-radius: 12px;
-            padding: 14px;
-        }
-        .notice-inner {
+        .schedule-board {
+            max-width: 880px;
+            margin: 0 auto 24px;
+            overflow: hidden;
             background: #fff;
-            border: 4px solid #e30613;
-            border-radius: 8px;
-            padding: 20px 14px;
-            text-align: center;
+            border: 1px solid #dbe5f3;
+            border-radius: 16px;
+            box-shadow: 0 10px 28px rgba(17, 43, 86, 0.12);
         }
-        .notice p {
-            margin: 0 0 14px;
-            font-size: 20px;
-            line-height: 1.4;
+        .schedule-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 18px;
+            padding: 24px 28px;
+            color: #fff;
+            background: linear-gradient(135deg, #0b55a8 0%, #1c76d2 100%);
+            border-bottom: 4px solid #e30613;
         }
-        .notice p:last-child {
-            margin-bottom: 0;
+        .schedule-eyebrow {
+            margin: 0 0 6px;
+            color: #d8e9ff;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+        .schedule-title {
+            margin: 0;
+            padding: 0;
+            border: 0;
+            color: #fff;
+            font-size: 30px;
+            line-height: 1.15;
+        }
+        .schedule-group {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: baseline;
+            gap: 10px;
+            padding: 8px 16px 9px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            border-radius: 10px;
+        }
+        .schedule-group span {
+            color: #d8e9ff;
+            font-size: 14px;
+        }
+        .schedule-group strong {
+            font-size: 25px;
+            line-height: 1;
+            white-space: nowrap;
+        }
+        .schedule-period {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0;
+            padding: 11px 20px;
+            color: #2c4b6c;
+            background: #eef4fb;
+            border-bottom: 1px solid #dbe5f3;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .schedule-period .sep {
+            color: #8ba6c3;
+        }
+        .schedule-days {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+            gap: 16px;
+            padding: 20px;
+        }
+        .day-card {
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid #dbe5f3;
+            border-radius: 12px;
+        }
+        .day-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 14px;
+            background: #f3f8fe;
+            border-bottom: 1px solid #dbe5f3;
+        }
+        .day-name {
+            color: #15365c;
             font-size: 17px;
             font-weight: 700;
         }
-        .notice .date {
-            color: #c8000f;
+        .day-date {
+            color: #54708d;
+            font-size: 14px;
+            font-variant-numeric: tabular-nums;
             white-space: nowrap;
         }
-        .notice a {
-            font-size: inherit;
+        .lesson-row {
+            display: grid;
+            grid-template-columns: 42px minmax(0, 1fr);
+            border-bottom: 1px solid #e8eff8;
+        }
+        .lesson-row:last-child {
+            border-bottom: 0;
+        }
+        .pair-no {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2c6bb3;
+            background: #f8fbff;
+            border-right: 1px solid #e1eaf5;
+            font-size: 16px;
             font-weight: 700;
+        }
+        .lesson-body {
+            min-width: 0;
+            padding: 9px 12px;
+        }
+        .lesson-entry {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .lesson-entry + .lesson-entry {
+            margin-top: 6px;
+            padding-top: 7px;
+            border-top: 1px dashed #d7e3f2;
+        }
+        .lesson-text {
+            min-width: 0;
+            color: #26384c;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+        .room {
+            flex: 0 0 auto;
+            min-width: 54px;
+            padding: 3px 7px;
+            color: #2c6bb3;
+            background: #eef4fb;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.35;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .schedule-source {
+            margin: 0;
+            padding: 0 20px 16px;
+            color: #6b7d92;
+            font-size: 12px;
+            line-height: 1.5;
+            text-align: center;
+        }
+        .schedule-source a {
+            color: #2c6bb3;
+            font-size: inherit;
+            font-weight: 600;
+        }
+        .schedule-source a:hover {
+            text-decoration: underline;
         }
         li {
             position: relative;
@@ -121,6 +264,34 @@
             position: absolute;
             inset: 0;
         }
+        @media (max-width: 700px) {
+            .schedule-days {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 14px;
+            }
+            .schedule-head {
+                gap: 12px;
+                padding: 20px;
+            }
+            .schedule-title {
+                font-size: 26px;
+            }
+            .schedule-group {
+                padding: 7px 13px 8px;
+            }
+            .schedule-group strong {
+                font-size: 22px;
+            }
+            .schedule-period {
+                justify-content: flex-start;
+                padding: 10px 16px;
+            }
+            .schedule-source {
+                padding: 0 14px 12px;
+                text-align: left;
+            }
+        }
         @media (max-width: 600px) {
             body {
                 padding: 12px 8px;
@@ -128,20 +299,257 @@
             .container {
                 padding: 4px 14px 8px;
             }
-            .notice {
-                margin-bottom: 12px;
-                padding: 8px;
-            }
         }
     </style>
 </head>
 <body>
-    <div class="notice">
-        <div class="notice-inner">
-            <p>Практика будет проходить с <span class="date">12.01.2027</span> по <span class="date">08.02.2027</span>.<br>Направления необходимо забрать <span class="date">12.01.2027</span>.</p>
-            <p>Дневник на практику скачиваем <a href="https://cloud.mail.ru/public/Bgay/L8vrx1ypS" target="_blank">отсюда</a>.</p>
+    <section class="schedule-board" aria-labelledby="schedule-title">
+        <div class="schedule-head">
+            <div>
+                <p class="schedule-eyebrow">Лечебное дело · 2-я неделя</p>
+                <h1 class="schedule-title" id="schedule-title">Расписание занятий</h1>
+            </div>
+            <div class="schedule-group"><span>Группа</span><strong>11/3лд</strong></div>
         </div>
-    </div>
+        <p class="schedule-period"><span>14.12.2026</span><span class="sep">—</span><span>19.12.2026</span></p>
+
+        <div class="schedule-days">
+            <article class="day-card">
+                <div class="day-head"><span class="day-name">Понедельник</span><time class="day-date" datetime="2026-12-14">14.12.2026</time></div>
+                <div class="lesson-row">
+                    <div class="pair-no">2</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">к-Осн. МБ-Кузнецова</span>
+                            <span class="room">33</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lesson-row">
+                    <div class="pair-no">3</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п-Осн. МБ-Кузнецова</span>
+                            <span class="room">33</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lesson-row">
+                    <div class="pair-no">4</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п-Осн. МБ-Кузнецова</span>
+                            <span class="room">33</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="day-card">
+                <div class="day-head"><span class="day-name">Вторник</span><time class="day-date" datetime="2026-12-15">15.12.2026</time></div>
+                <div class="lesson-row">
+                    <div class="pair-no">1</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п-Фармакология-Скрябина</span>
+                            <span class="room">2А</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lesson-row">
+                    <div class="pair-no">2</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п-Фармакология-Скрябина</span>
+                            <span class="room">2А</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lesson-row">
+                    <div class="pair-no">3</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п1-Ин.яз. в ПД-Кочерина</span>
+                            <span class="room">1</span>
+                        </div>
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п2-Ин.яз. в ПД-Алексеева</span>
+                            <span class="room">3</span>
+                        </div>
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п3-Ин.яз. в ПД-/Алексеева</span>
+                            <span class="room">3</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lesson-row">
+                    <div class="pair-no">4</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п1-Ин.яз. в ПД-Кочерина</span>
+                            <span class="room">1</span>
+                        </div>
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п2-Ин.яз. в ПД-Алексеева</span>
+                            <span class="room">3</span>
+                        </div>
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п3-Ин.яз. в ПД-/Алексеева</span>
+                            <span class="room">3</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="day-card">
+                <div class="day-head"><span class="day-name">Среда</span><time class="day-date" datetime="2026-12-16">16.12.2026</time></div>
+                <div class="lesson-row">
+                    <div class="pair-no">4</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п-Физ.культура-Литюшов</span>
+                            <span class="room">СЗ</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lesson-row">
+                    <div class="pair-no">5</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">к-МДК.01.01 Санитарное-/Антилова</span>
+                            <span class="room">205</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="day-card">
+                <div class="day-head"><span class="day-name">Четверг</span><time class="day-date" datetime="2026-12-17">17.12.2026</time></div>
+                <div class="lesson-row">
+                    <div class="pair-no">3</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п1-МДК.01.02 Оказание м-Сахнова</span>
+                            <span class="room">405</span>
+                        </div>
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п2-МДК.01.02 Оказание м-/Сахнова</span>
+                            <span class="room">404</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lesson-row">
+                    <div class="pair-no">4</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п1-МДК.01.02 Оказание м-Сахнова</span>
+                            <span class="room">405</span>
+                        </div>
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п2-МДК.01.02 Оказание м-/Сахнова</span>
+                            <span class="room">404</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="day-card">
+                <div class="day-head"><span class="day-name">Пятница</span><time class="day-date" datetime="2026-12-18">18.12.2026</time></div>
+                <div class="lesson-row">
+                    <div class="pair-no">1</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">к-МДК.01.02 Оказание м-Сахнова</span>
+                            <span class="room">305</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lesson-row">
+                    <div class="pair-no">2</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п1-МДК.01.02 Оказание м-Сахнова</span>
+                            <span class="room">404</span>
+                        </div>
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п2-МДК.01.02 Оказание м-/Сахнова</span>
+                            <span class="room">405</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lesson-row">
+                    <div class="pair-no">3</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п1-МДК.01.02 Оказание м-Сахнова</span>
+                            <span class="room">404</span>
+                        </div>
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п2-МДК.01.02 Оказание м-/Сахнова</span>
+                            <span class="room">405</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="day-card">
+                <div class="day-head"><span class="day-name">Суббота</span><time class="day-date" datetime="2026-12-19">19.12.2026</time></div>
+                <div class="lesson-row">
+                    <div class="pair-no">1</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п1-МДК.01.01 Санитарное-/Рожкова</span>
+                            <span class="room">205</span>
+                        </div>
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п2-МДК.01.01 Санитарное-/Рожкова</span>
+                            <span class="room">205</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lesson-row">
+                    <div class="pair-no">2</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п1-МДК.01.01 Санитарное-/Рожкова</span>
+                            <span class="room">205</span>
+                        </div>
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п2-МДК.01.01 Санитарное-/Рожкова</span>
+                            <span class="room">205</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lesson-row">
+                    <div class="pair-no">3</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п1-МДК.01.01 Санитарное-/Рожкова</span>
+                            <span class="room">205</span>
+                        </div>
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п2-МДК.01.01 Санитарное-/Рожкова</span>
+                            <span class="room">205</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lesson-row">
+                    <div class="pair-no">4</div>
+                    <div class="lesson-body">
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п1-МДК.01.01 Санитарное-/Рожкова</span>
+                            <span class="room">205</span>
+                        </div>
+                        <div class="lesson-entry">
+                            <span class="lesson-text">п2-МДК.01.01 Санитарное-/Рожкова</span>
+                            <span class="room">205</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <p class="schedule-source">Источник: <a href="https://pharmcol.ru/students/raspisanie-zanyatiy/2-week/raspisanie-zanyatiy-lechebnoe-delo1549/" target="_blank" rel="noopener">расписание занятий Ульяновского фармацевтического колледжа</a></p>
+    </section>
 
     <div class="container">
         <div class="category">
