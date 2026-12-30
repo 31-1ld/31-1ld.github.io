@@ -7,8 +7,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Управление 31/1ЛД">
-    <title>Управление сайтом — Группа 31/1ЛД</title>
+    <meta name="apple-mobile-web-app-title" content="Admin 31/1ЛД">
+    <title>Admin 31/1ЛД — управление сайтом</title>
     <link rel="manifest" href="admin.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="admin-icon-192.png">
     <link rel="apple-touch-icon" sizes="192x192" href="admin-icon-192.png">
@@ -142,16 +142,21 @@
         .day-top { display: grid; grid-template-columns: minmax(0, 1fr) 155px 36px; gap: 8px; align-items: center; }
         .day-name-input { font-weight: 700; }
         .day-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-        .admin-row { display: grid; grid-template-columns: 65px minmax(0, 1fr) 68px 34px; gap: 6px; margin-top: 7px; align-items: stretch; }
+        .admin-row { display: grid; grid-template-columns: 65px minmax(0, 1fr) 68px auto; gap: 6px; margin-top: 7px; align-items: stretch; }
         .admin-row input { min-width: 0; padding-left: 8px; padding-right: 8px; font-size: 14px; }
         .pair-input, .room-input { text-align: center; }
         .icon-button { border: 1px solid var(--border); border-radius: 9px; background: transparent; color: var(--danger); font-size: 16px; padding: 4px 6px; min-width: 32px; }
+        .row-actions { display: flex; gap: 4px; align-items: stretch; }
+        .row-actions .icon-button { min-width: 28px; padding: 3px 4px; font-size: 14px; }
+        .move-button { color: var(--accent-2); }
+        .move-button:disabled { opacity: .28; cursor: default; }
         .text-button { background: transparent; border: 0; color: var(--accent-2); padding: 5px 0; font-size: 14px; font-weight: 650; }
         .lesson-help { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
         @media (max-width: 520px) {
             .day-top { grid-template-columns: minmax(0, 1fr) 125px 32px; gap: 5px; }
-            .admin-row { grid-template-columns: 50px minmax(0, 1fr) 52px 30px; gap: 4px; }
+            .admin-row { grid-template-columns: 50px minmax(0, 1fr) 52px auto; gap: 4px; }
             .admin-row input { padding-left: 5px; padding-right: 5px; font-size: 13px; }
+            .row-actions .icon-button { min-width: 24px; padding: 2px; font-size: 13px; }
             .btn { padding: 10px 12px; }
         }
         .empty { color: var(--muted); font-size: 14px; padding: 10px 0; margin: 0; }
@@ -242,7 +247,7 @@
                     <h2>Расписание занятий</h2>
                 </div>
             </div>
-            <p class="hint">Измените даты, дни, пары, предметы или кабинеты. Строки с одинаковым номером пары подряд будут показаны в одном блоке — так удобно указывать подгруппы.</p>
+            <p class="hint">Измените даты, дни, пары, предметы или кабинеты. Кнопки ↑ и ↓ меняют порядок занятий местами. Строки с одинаковым номером пары подряд будут показаны в одном блоке — так удобно указывать подгруппы.</p>
             <div class="grid-two">
                 <label class="field"><span>Период с</span><input type="date" id="scheduleStart"></label>
                 <label class="field"><span>по</span><input type="date" id="scheduleEnd"></label>
@@ -251,7 +256,7 @@
             <div class="actions">
                 <button type="button" class="btn" id="addDayButton">＋ Добавить день</button>
             </div>
-            <p class="lesson-help">В строке занятия: номер пары, предмет/преподаватель, кабинет. Пустые строки игнорируются.</p>
+            <p class="lesson-help">В строке занятия: номер пары, предмет/преподаватель, кабинет. Кнопки ↑ и ↓ перемещают занятие выше или ниже; пустые строки игнорируются.</p>
             <div class="actions">
                 <button type="button" class="btn primary" id="saveScheduleButton">Сохранить расписание</button>
                 <span class="status" id="scheduleSaveStatus" role="status" aria-live="polite" hidden></span>
@@ -511,12 +516,16 @@
             return;
         }
         scheduleDays.innerHTML = schedule.days.map((day, dayIndex) => {
-            const rows = day.rows.length ? day.rows.map(row => {
+            const rows = day.rows.length ? day.rows.map((row, rowIndex) => {
                 return '<div class="admin-row">' +
                     '<input class="pair-input" inputmode="numeric" aria-label="Номер пары" placeholder="Пара" value="' + escapeHtml(row.pair) + '">' +
                     '<input class="text-input" aria-label="Предмет и преподаватель" placeholder="Предмет / преподаватель" value="' + escapeHtml(row.text) + '">' +
                     '<input class="room-input" aria-label="Кабинет" placeholder="Каб." value="' + escapeHtml(row.room) + '">' +
-                    '<button type="button" class="icon-button" data-action="remove-row" aria-label="Удалить занятие" title="Удалить занятие">✕</button>' +
+                    '<div class="row-actions">' +
+                        '<button type="button" class="icon-button move-button" data-action="move-up" aria-label="Переместить занятие выше" title="Переместить выше"' + (rowIndex === 0 ? ' disabled' : '') + '>↑</button>' +
+                        '<button type="button" class="icon-button move-button" data-action="move-down" aria-label="Переместить занятие ниже" title="Переместить ниже"' + (rowIndex === day.rows.length - 1 ? ' disabled' : '') + '>↓</button>' +
+                        '<button type="button" class="icon-button" data-action="remove-row" aria-label="Удалить занятие" title="Удалить занятие">✕</button>' +
+                    '</div>' +
                     '</div>';
             }).join('') : '<p class="empty">Занятий пока нет.</p>';
             return '<div class="day-editor admin-day" data-day-index="' + dayIndex + '">' +
@@ -813,11 +822,17 @@
         if (!dayElement) return;
         const dayIndex = Number(dayElement.dataset.dayIndex);
         const data = readScheduleForm();
+        const row = button.closest('.admin-row');
+        const rowIndex = row ? Array.from(dayElement.querySelectorAll('.admin-row')).indexOf(row) : -1;
         if (button.dataset.action === 'add-row') {
             data.days[dayIndex].rows.push({ pair: '', text: '', room: '' });
+        } else if (button.dataset.action === 'move-up' && rowIndex > 0) {
+            const rows = data.days[dayIndex].rows;
+            [rows[rowIndex - 1], rows[rowIndex]] = [rows[rowIndex], rows[rowIndex - 1]];
+        } else if (button.dataset.action === 'move-down' && rowIndex >= 0 && rowIndex < data.days[dayIndex].rows.length - 1) {
+            const rows = data.days[dayIndex].rows;
+            [rows[rowIndex], rows[rowIndex + 1]] = [rows[rowIndex + 1], rows[rowIndex]];
         } else if (button.dataset.action === 'remove-row') {
-            const row = button.closest('.admin-row');
-            const rowIndex = Array.from(dayElement.querySelectorAll('.admin-row')).indexOf(row);
             data.days[dayIndex].rows.splice(rowIndex, 1);
         } else if (button.dataset.action === 'remove-day') {
             data.days.splice(dayIndex, 1);
