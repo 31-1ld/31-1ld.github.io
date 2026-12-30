@@ -6,6 +6,19 @@ on:
     paths:
       - index.html
   workflow_dispatch:
+    inputs:
+      title:
+        description: "Заголовок push-уведомления"
+        required: false
+        type: string
+      message:
+        description: "Текст push-уведомления"
+        required: false
+        type: string
+      url:
+        description: "Ссылка при нажатии (необязательно)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -29,4 +42,7 @@ jobs:
           ONESIGNAL_APP_ID: f4106faa-910c-4cdd-bb79-2bf834b7e0bd
           ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
           SITE_URL: https://31-1ld.github.io/
+          MANUAL_TITLE: ${{ github.event.inputs.title }}
+          MANUAL_MESSAGE: ${{ github.event.inputs.message }}
+          MANUAL_URL: ${{ github.event.inputs.url }}
         run: python3 scripts/notify_changes.py
