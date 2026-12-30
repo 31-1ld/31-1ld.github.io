@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'poleznye-ssylki-';
-const CACHE_NAME = CACHE_PREFIX + 'v7';
+const CACHE_NAME = CACHE_PREFIX + 'v8';
 const APP_SHELL = [
     './',
     './index.html',
@@ -7,6 +7,10 @@ const APP_SHELL = [
     './icon-192.png',
     './icon-512.png',
     './apple-touch-icon.png',
+    './admin.html',
+    './admin.webmanifest',
+    './admin-icon-192.png',
+    './admin-icon-512.png',
     './medalgoritmy.html',
     './test-trainer.html',
     './otvety-indigo-lechebniki.html',
