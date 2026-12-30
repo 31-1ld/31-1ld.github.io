@@ -377,6 +377,67 @@
                 font-size: 14px;
             }
         }
+        .notify-card {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            max-width: 832px;
+            margin: 0 auto 20px;
+            padding: 12px 16px;
+            background: #eef4fb;
+            border: 1px solid #cfdff0;
+            border-radius: 14px;
+        }
+        .notify-label {
+            flex: 1 1 260px;
+            min-width: 0;
+        }
+        .notify-title {
+            display: block;
+            color: #15365c;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+        .notify-status {
+            display: block;
+            color: #5b6f84;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .notify-toggle {
+            flex: 0 0 auto;
+            padding: 10px 16px;
+            margin: 0;
+            border: 0;
+            border-radius: 10px;
+            background: #0b55a8;
+            color: #fff;
+            font: 600 14px/1.2 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            cursor: pointer;
+        }
+        .notify-toggle:hover {
+            background: #083f80;
+        }
+        .notify-toggle.is-on {
+            background: #1b7f5b;
+        }
+        .notify-toggle.is-on:hover {
+            background: #146647;
+        }
+        .notify-toggle:focus-visible {
+            outline: 3px solid rgba(11, 85, 168, 0.4);
+            outline-offset: 3px;
+        }
+        @media (max-width: 600px) {
+            .notify-card {
+                padding: 12px 14px;
+            }
+            .notify-toggle {
+                width: 100%;
+            }
+        }
         .install-help {
             position: fixed;
             top: 0;
@@ -499,16 +560,25 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
 <body>
-    <div class="notice">
+    <div class="notice" id="notice">
         <div class="notice-inner">
             <p>🎄 Дорогие однокурсники!<br>Поздравляю вас с Новым годом!</p>
             <p>Желаю крепкого здоровья, счастья, удачи, лёгкой учёбы и успешной практики. Пусть новый год принесёт много радости и хороших новостей! 🎁</p>
         </div>
     </div>
 
-    <section class="schedule-board" aria-labelledby="schedule-title">
+    <div class="notify-card" id="notify-card">
+        <div class="notify-label">
+            <span class="notify-title">🔔 Уведомления</span>
+            <span class="notify-status" id="notify-status" role="status" aria-live="polite">Уведомления об изменениях расписания и объявлений</span>
+        </div>
+        <button type="button" class="notify-toggle" id="notify-toggle" hidden>Включить уведомления</button>
+    </div>
+
+    <section class="schedule-board" id="schedule" aria-labelledby="schedule-title">
         <div class="schedule-head">
             <div>
                 <p class="schedule-eyebrow">Лечебное дело</p>
@@ -848,6 +918,120 @@
                 deferredInstallPrompt = null;
                 if (installButton) installButton.hidden = true;
             });
+
+            const notifyButton = document.getElementById('notify-toggle');
+            const notifyStatus = document.getElementById('notify-status');
+            let oneSignalReady = false;
+
+            function setNotifyButton(text, active) {
+                if (!notifyButton) return;
+                notifyButton.textContent = text;
+                notifyButton.hidden = false;
+                notifyButton.classList.toggle('is-on', !!active);
+            }
+
+            function syncOneSignalUI() {
+                const OneSignal = window.OneSignal;
+                if (!OneSignal || !notifyButton || !notifyStatus) return;
+                if (isIOS && !isStandalone()) {
+                    notifyStatus.textContent = 'На iPhone уведомления работают в установленном приложении.';
+                    setNotifyButton('Как установить', false);
+                    return;
+                }
+                if (!OneSignal.Notifications.isPushSupported()) {
+                    notifyStatus.textContent = 'Этот браузер не поддерживает push-уведомления.';
+                    notifyButton.hidden = true;
+                    return;
+                }
+                const permission = OneSignal.Notifications.permission;
+                const denied = window.Notification && window.Notification.permission === 'denied';
+                if (!permission && denied) {
+                    notifyStatus.textContent = 'Уведомления запрещены в настройках браузера.';
+                    notifyButton.hidden = true;
+                } else if (permission && OneSignal.User.PushSubscription.optedIn) {
+                    notifyStatus.textContent = 'Уведомления включены: изменения расписания и объявлений.';
+                    setNotifyButton('Отключить уведомления', true);
+                } else {
+                    notifyStatus.textContent = 'Уведомления об изменениях расписания и объявлений.';
+                    setNotifyButton('Включить уведомления', false);
+                }
+            }
+
+            window.OneSignalDeferred = window.OneSignalDeferred || [];
+            window.OneSignalDeferred.push(async function(OneSignal) {
+                try {
+                    await OneSignal.init({
+                        appId: 'f4106faa-910c-4cdd-bb79-2bf834b7e0bd',
+                        safari_web_id: 'web.onesignal.auto.11a76d30-e2a9-4f46-9be9-382fbd4a01f1',
+                        serviceWorkerPath: 'push/onesignal/OneSignalSDKWorker.js',
+                        serviceWorkerParam: { scope: '/push/onesignal/' },
+                        notifyButton: { enable: false },
+                        welcomeNotification: { disable: true },
+                        autoResubscribe: true,
+                        allowLocalhostAsSecureOrigin: true,
+                        promptOptions: {
+                            slidedown: {
+                                prompts: [{ type: 'push', autoPrompt: false }]
+                            }
+                        }
+                    });
+                    oneSignalReady = true;
+                    window.OneSignal = OneSignal;
+                    OneSignal.User.PushSubscription.addEventListener('change', syncOneSignalUI);
+                    OneSignal.Notifications.addEventListener('permissionChange', syncOneSignalUI);
+                    syncOneSignalUI();
+                } catch (error) {
+                    console.error('OneSignal init failed:', error);
+                    notifyStatus.textContent = 'Не удалось загрузить сервис уведомлений.';
+                }
+            });
+
+            if (notifyButton) {
+                notifyButton.addEventListener('click', async () => {
+                    if (isIOS && !isStandalone()) {
+                        openInstallHelp();
+                        return;
+                    }
+                    const OneSignal = window.OneSignal;
+                    if (!OneSignal) {
+                        notifyStatus.textContent = 'Сервис уведомлений ещё загружается. Попробуйте через несколько секунд.';
+                        return;
+                    }
+                    try {
+                        if (notifyButton.classList.contains('is-on')) {
+                            const result = OneSignal.User.PushSubscription.optOut();
+                            if (result && typeof result.then === 'function') await result;
+                            notifyStatus.textContent = 'Уведомления отключены.';
+                            setNotifyButton('Включить уведомления', false);
+                            return;
+                        }
+                        if (!OneSignal.Notifications.isPushSupported()) {
+                            syncOneSignalUI();
+                            return;
+                        }
+                        if (!OneSignal.Notifications.permission) {
+                            const granted = await OneSignal.Notifications.requestPermission();
+                            if (!granted) {
+                                syncOneSignalUI();
+                                return;
+                            }
+                        }
+                        if (!OneSignal.User.PushSubscription.optedIn) {
+                            const result = OneSignal.User.PushSubscription.optIn();
+                            if (result && typeof result.then === 'function') await result;
+                        }
+                        syncOneSignalUI();
+                    } catch (error) {
+                        notifyStatus.textContent = 'Не удалось включить уведомления. Попробуйте ещё раз.';
+                        setNotifyButton('Повторить', false);
+                    }
+                });
+                setTimeout(() => {
+                    if (!oneSignalReady && notifyButton.hidden) {
+                        notifyStatus.textContent = 'Не удалось загрузить сервис уведомлений. Проверьте интернет и обновите страницу.';
+                    }
+                }, 15000);
+            }
         })();
     </script>
 </body>
