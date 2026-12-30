@@ -348,7 +348,45 @@
                 padding: 8px;
             }
         }
+        .install-app {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 1000;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 999px;
+            background: #0b55a8;
+            color: #fff;
+            font: 600 15px/1.2 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            box-shadow: 0 6px 20px rgba(11, 85, 168, 0.35);
+            cursor: pointer;
+        }
+        .install-app:hover {
+            background: #083f80;
+        }
+        .install-app:focus-visible {
+            outline: 3px solid rgba(11, 85, 168, 0.4);
+            outline-offset: 3px;
+        }
+        @media (max-width: 600px) {
+            .install-app {
+                right: 12px;
+                bottom: 12px;
+                padding: 11px 16px;
+                font-size: 14px;
+            }
+        }
     </style>
+    <meta name="theme-color" content="#0b55a8">
+    <meta name="application-name" content="Полезные ссылки">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Полезные ссылки">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
     <div class="notice">
@@ -522,5 +560,42 @@
             </ul>
         </div>
     </div>
+    <button type="button" class="install-app" id="install-app" hidden>📲 Установить приложение</button>
+
+    <script>
+        (() => {
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('./sw.js').catch(() => {});
+                });
+            }
+
+            let deferredInstallPrompt = null;
+            const installButton = document.getElementById('install-app');
+
+            window.addEventListener('beforeinstallprompt', event => {
+                event.preventDefault();
+                deferredInstallPrompt = event;
+                if (installButton) installButton.hidden = false;
+            });
+
+            if (installButton) {
+                installButton.addEventListener('click', async () => {
+                    if (!deferredInstallPrompt) return;
+                    deferredInstallPrompt.prompt();
+                    try {
+                        await deferredInstallPrompt.userChoice;
+                    } catch (error) {}
+                    deferredInstallPrompt = null;
+                    installButton.hidden = true;
+                });
+            }
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                if (installButton) installButton.hidden = true;
+            });
+        })();
+    </script>
 </body>
 </html>
