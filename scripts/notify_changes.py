@@ -66,7 +66,10 @@ def publish(app_id, api_key, payload):
     body = {
         "app_id": app_id,
         "target_channel": "push",
-        "included_segments": ["Subscribed Users"],
+        # This app's default segments do not include the legacy
+        # "Subscribed Users" segment. With target_channel=push, Total Users
+        # targets every user that has a push subscription.
+        "included_segments": ["Total Users"],
         "headings": {"en": payload["title_en"], "ru": payload["title"]},
         "contents": {"en": payload["message_en"], "ru": payload["message"]},
         "url": payload["click"],
