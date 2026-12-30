@@ -186,10 +186,9 @@
             color: #8ba6c3;
         }
         .schedule-days {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            align-items: start;
-            gap: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
             padding: 20px;
         }
         .day-card {
@@ -201,11 +200,40 @@
         .day-head {
             display: flex;
             align-items: center;
-            justify-content: space-between;
             gap: 10px;
-            padding: 11px 14px;
+            padding: 12px 16px;
             background: #f3f8fe;
             border-bottom: 1px solid #dbe5f3;
+            cursor: pointer;
+            list-style: none;
+            user-select: none;
+            transition: background-color 0.18s ease;
+        }
+        .day-head::-webkit-details-marker {
+            display: none;
+        }
+        .day-head:hover {
+            background: #e8f2fd;
+        }
+        .day-head:focus-visible {
+            outline: 3px solid rgba(44, 107, 179, 0.35);
+            outline-offset: -3px;
+        }
+        .day-head::after {
+            content: "";
+            flex: 0 0 auto;
+            width: 8px;
+            height: 8px;
+            margin: 0 4px 4px 8px;
+            border-right: 2px solid #2c6bb3;
+            border-bottom: 2px solid #2c6bb3;
+            transform: rotate(45deg);
+            transition: transform 0.2s ease;
+        }
+        .day-card[open] .day-head::after {
+            margin-bottom: 0;
+            margin-top: 4px;
+            transform: rotate(-135deg);
         }
         .day-name {
             color: #15365c;
@@ -213,8 +241,13 @@
             font-weight: 700;
         }
         .day-date {
-            color: #54708d;
+            margin-left: auto;
+            padding: 3px 8px;
+            color: #245b9c;
+            background: #e3eefb;
+            border-radius: 6px;
             font-size: 14px;
+            font-weight: 600;
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
         }
@@ -272,14 +305,6 @@
             text-align: center;
             white-space: nowrap;
         }
-        .no-classes {
-            margin: 0;
-            padding: 20px 16px;
-            color: #6b7d92;
-            font-size: 14px;
-            line-height: 1.4;
-            text-align: center;
-        }
         li {
             position: relative;
         }
@@ -290,8 +315,7 @@
         }
         @media (max-width: 700px) {
             .schedule-days {
-                grid-template-columns: 1fr;
-                gap: 12px;
+                gap: 10px;
                 padding: 14px;
             }
             .schedule-head {
@@ -345,13 +369,8 @@
         <p class="schedule-period"><span>11.01.2027</span><span class="sep">—</span><span>16.01.2027</span></p>
 
         <div class="schedule-days">
-            <article class="day-card">
-                <div class="day-head"><span class="day-name">Понедельник</span><time class="day-date" datetime="2027-01-11">11.01.2027</time></div>
-                <p class="no-classes">Занятий нет</p>
-            </article>
-
-            <article class="day-card">
-                <div class="day-head"><span class="day-name">Вторник</span><time class="day-date" datetime="2027-01-12">12.01.2027</time></div>
+            <details class="day-card">
+                <summary class="day-head"><span class="day-name">Вторник</span><time class="day-date" datetime="2027-01-12">12.01.2027</time></summary>
                 <div class="lesson-row">
                     <div class="pair-no">5</div>
                     <div class="lesson-body">
@@ -370,15 +389,10 @@
                         </div>
                     </div>
                 </div>
-            </article>
+            </details>
 
-            <article class="day-card">
-                <div class="day-head"><span class="day-name">Среда</span><time class="day-date" datetime="2027-01-13">13.01.2027</time></div>
-                <p class="no-classes">Занятий нет</p>
-            </article>
-
-            <article class="day-card">
-                <div class="day-head"><span class="day-name">Четверг</span><time class="day-date" datetime="2027-01-14">14.01.2027</time></div>
+            <details class="day-card">
+                <summary class="day-head"><span class="day-name">Четверг</span><time class="day-date" datetime="2027-01-14">14.01.2027</time></summary>
                 <div class="lesson-row">
                     <div class="pair-no">5</div>
                     <div class="lesson-body">
@@ -397,15 +411,10 @@
                         </div>
                     </div>
                 </div>
-            </article>
+            </details>
 
-            <article class="day-card">
-                <div class="day-head"><span class="day-name">Пятница</span><time class="day-date" datetime="2027-01-15">15.01.2027</time></div>
-                <p class="no-classes">Занятий нет</p>
-            </article>
-
-            <article class="day-card">
-                <div class="day-head"><span class="day-name">Суббота</span><time class="day-date" datetime="2027-01-16">16.01.2027</time></div>
+            <details class="day-card">
+                <summary class="day-head"><span class="day-name">Суббота</span><time class="day-date" datetime="2027-01-16">16.01.2027</time></summary>
                 <div class="lesson-row">
                     <div class="pair-no">1</div>
                     <div class="lesson-body">
@@ -450,7 +459,7 @@
                         </div>
                     </div>
                 </div>
-            </article>
+            </details>
 
         </div>
     </section>
