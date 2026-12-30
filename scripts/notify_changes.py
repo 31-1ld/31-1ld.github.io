@@ -100,7 +100,38 @@ def publish(app_id, api_key, payload):
     raise last_error
 
 
+def send_manual_notification():
+    title = (os.environ.get("MANUAL_TITLE") or "").strip()
+    message = (os.environ.get("MANUAL_MESSAGE") or "").strip()
+    if not title and not message:
+        return False
+    if not title or not message:
+        raise SystemExit("Both MANUAL_TITLE and MANUAL_MESSAGE are required for a manual notification")
+
+    site_url = os.environ.get("SITE_URL", "https://31-1ld.github.io/")
+    click = (os.environ.get("MANUAL_URL") or "").strip() or site_url
+    if not click.lower().startswith(("https://", "http://")):
+        raise SystemExit("MANUAL_URL must start with http:// or https://")
+
+    app_id = os.environ.get("ONESIGNAL_APP_ID")
+    api_key = os.environ.get("ONESIGNAL_API_KEY")
+    if not app_id or not api_key:
+        raise SystemExit("ONESIGNAL_APP_ID or ONESIGNAL_API_KEY is not configured")
+
+    publish(app_id, api_key, {
+        "title": title,
+        "title_en": title,
+        "message": message,
+        "message_en": message,
+        "click": click
+    })
+    return True
+
+
 def main():
+    if send_manual_notification():
+        return
+
     current = INDEX.read_text(encoding="utf-8")
     previous = read_previous_index()
     if previous is None:
