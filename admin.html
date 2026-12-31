@@ -161,7 +161,48 @@
         }
         .empty { color: var(--muted); font-size: 14px; padding: 10px 0; margin: 0; }
         .footer { text-align: center; color: var(--muted); font-size: 12px; padding: 22px 0 0; }
-        .ios-hint { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: var(--soft); color: var(--text); font-size: 13px; }
+        .install-help {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(8, 25, 48, .62);
+            -webkit-backdrop-filter: blur(3px);
+            backdrop-filter: blur(3px);
+        }
+        .install-help-card {
+            width: min(100%, 460px);
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: var(--card);
+            color: var(--text);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, .3);
+        }
+        .install-help-icon {
+            display: block;
+            width: 64px;
+            height: 64px;
+            margin-bottom: 12px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(11, 85, 168, .25);
+        }
+        .install-help-card h2 { margin: 0 0 8px; color: var(--text); font-size: 22px; line-height: 1.25; }
+        .install-help-card p { margin: 0 0 14px; color: var(--text); font-size: 15px; line-height: 1.5; }
+        .install-steps { margin: 0 0 18px; }
+        .install-step { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 10px; color: var(--text); font-size: 15px; line-height: 1.45; }
+        .install-step-no { display: flex; flex: 0 0 24px; align-items: center; justify-content: center; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: var(--soft); color: var(--accent-2); font-size: 13px; font-weight: 700; line-height: 1; }
+        .install-help-close { width: 100%; }
+        @media (max-width: 600px) {
+            .install-help { padding: 14px; }
+            .install-help-card { padding: 20px; border-radius: 16px; }
+            .install-help-card h2 { font-size: 20px; }
+        }
         noscript .card { border-color: #d33; }
     </style>
 </head>
@@ -176,12 +217,20 @@
             </div>
         </div>
         <div class="top-actions">
-            <button type="button" class="btn ghost small" id="installButton" hidden>Установить приложение</button>
+            <button type="button" class="btn ghost small" id="installButton" aria-haspopup="dialog" aria-controls="installHelp" hidden>📲 Установить приложение</button>
             <button type="button" class="btn ghost small" id="disconnectButton" hidden>Отключиться</button>
         </div>
     </header>
 
-    <p class="ios-hint" id="iosInstallHint" hidden>На iPhone: откройте эту страницу в Safari → «Поделиться» → «На экран „Домой“».</p>
+    <div class="install-help" id="installHelp" hidden>
+        <div class="install-help-card" role="dialog" aria-modal="true" aria-labelledby="installHelpTitle" aria-describedby="installHelpIntro">
+            <img class="install-help-icon" src="admin-icon-192.png" width="64" height="64" alt="">
+            <h2 id="installHelpTitle">Установить Admin 31/1ЛД</h2>
+            <p id="installHelpIntro"></p>
+            <div class="install-steps" id="installHelpSteps"></div>
+            <button type="button" class="btn primary install-help-close" id="installHelpClose">Понятно</button>
+        </div>
+    </div>
 
     <noscript>
         <div class="card">Для работы страницы управления нужен JavaScript.</div>
@@ -215,7 +264,7 @@
         <div class="toolbar">
             <span class="badge" id="userBadge"></span>
             <div class="top-actions">
-                <a class="btn ghost small" href="./" target="_blank" rel="noopener">Открыть сайт</a>
+                <a class="btn ghost small" href="https://31-1ld.github.io/" target="_blank" rel="noopener">Открыть сайт</a>
                 <button type="button" class="btn ghost small" id="refreshButton">Обновить с GitHub</button>
             </div>
         </div>
@@ -325,8 +374,12 @@
     const sendPushButton = $('sendPushButton');
     const pushSendStatus = $('pushSendStatus');
     const installButton = $('installButton');
-    const iosInstallHint = $('iosInstallHint');
+    const installHelp = $('installHelp');
+    const installHelpIntro = $('installHelpIntro');
+    const installHelpSteps = $('installHelpSteps');
+    const installHelpClose = $('installHelpClose');
     let installPrompt = null;
+    let installHelpLastFocused = null;
 
     function setStatus(element, text, kind) {
         if (!element) return;
@@ -848,25 +901,149 @@
         if (weekday) nameInput.value = weekday;
     });
 
+    const installUa = navigator.userAgent || '';
+    const installIsIOS = /iPad|iPhone|iPod/.test(installUa) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const installIsAndroid = /Android/i.test(installUa);
+    const installIsFirefox = /Firefox|FxiOS/i.test(installUa);
+    const installIsOtherIOSBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|GSA/i.test(installUa);
+    const installIsSafari = /Safari/i.test(installUa) && !/Chrome|CriOS|Chromium|Edg|OPR|Opera|YaBrowser|Android|Firefox|FxiOS/i.test(installUa);
+    const installIsMac = /Macintosh/i.test(installUa) && !installIsIOS;
+
+    function isInstalledApp() {
+        return window.matchMedia('(display-mode: standalone)').matches ||
+            window.matchMedia('(display-mode: minimal-ui)').matches ||
+            window.navigator.standalone === true;
+    }
+
+    function installGuide() {
+        if (installIsIOS) {
+            return {
+                intro: installIsOtherIOSBrowser
+                    ? 'На iPhone и iPad установка выполняется через Safari. Откройте эту страницу в Safari и нажмите:'
+                    : 'В Safari нажмите:',
+                steps: [
+                    'Кнопку «Поделиться» (квадрат со стрелкой вверх).',
+                    '«На экран „Домой“».',
+                    '«Добавить» — на экране появится ярлык «Admin 31/1ЛД».'
+                ]
+            };
+        }
+        if (installIsFirefox && installIsAndroid) {
+            return {
+                intro: 'В Firefox откройте меню ⋮ и выберите «Добавить на главный экран».',
+                steps: [
+                    'Ярлык «Admin 31/1ЛД» появится на экране.',
+                    'Для полноценного режима отдельного приложения используйте Chrome, Edge или Samsung Internet.'
+                ]
+            };
+        }
+        if (installIsFirefox) {
+            return {
+                intro: 'Firefox для компьютера не поддерживает установку сайтов как приложений.',
+                steps: [
+                    'Чтобы пользоваться админкой в отдельном окне, откройте её в Chrome, Edge, Opera или Safari.',
+                    'В мобильном Firefox можно добавить её на главный экран как ярлык.'
+                ]
+            };
+        }
+        if (installIsSafari && installIsMac) {
+            return {
+                intro: 'В Safari для macOS (Sonoma или новее) выберите:',
+                steps: [
+                    'Меню «Файл» → «Добавить в Dock».',
+                    'Нажмите «Добавить» — приложение получит название «Admin 31/1ЛД».'
+                ]
+            };
+        }
+        if (installIsAndroid) {
+            return {
+                intro: 'Откройте меню браузера (⋮ или ☰) и выберите:',
+                steps: [
+                    '«Установить приложение» или «Добавить на главный экран».',
+                    'Подтвердите установку — приложение получит название «Admin 31/1ЛД».'
+                ]
+            };
+        }
+        return {
+            intro: 'Нажмите значок установки в адресной строке или откройте меню браузера и выберите:',
+            steps: [
+                '«Установить приложение» или «Установить этот сайт как приложение».',
+                'Подтвердите установку — приложение получит название «Admin 31/1ЛД».'
+            ]
+        };
+    }
+
+    function openInstallHelp() {
+        if (!installHelp) return;
+        const guide = installGuide();
+        installHelpIntro.textContent = guide.intro;
+        installHelpSteps.textContent = '';
+        guide.steps.forEach((text, index) => {
+            const row = document.createElement('div');
+            row.className = 'install-step';
+            const number = document.createElement('span');
+            number.className = 'install-step-no';
+            number.textContent = String(index + 1);
+            const label = document.createElement('span');
+            label.textContent = text;
+            row.appendChild(number);
+            row.appendChild(label);
+            installHelpSteps.appendChild(row);
+        });
+        installHelpLastFocused = document.activeElement;
+        installHelp.hidden = false;
+        document.body.style.overflow = 'hidden';
+        installHelpClose.focus();
+    }
+
+    function closeInstallHelp() {
+        if (!installHelp) return;
+        installHelp.hidden = true;
+        document.body.style.overflow = '';
+        if (installHelpLastFocused && typeof installHelpLastFocused.focus === 'function') {
+            installHelpLastFocused.focus();
+        }
+    }
+
+    installHelpClose.addEventListener('click', closeInstallHelp);
+    installHelp.addEventListener('click', event => {
+        if (event.target === installHelp) closeInstallHelp();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !installHelp.hidden) closeInstallHelp();
+    });
+
+    if (installButton && !isInstalledApp()) {
+        if (installIsIOS) {
+            installButton.textContent = /iPad/i.test(installUa) ? '📲 Установить на iPad' : '📲 Установить на iPhone';
+        }
+        installButton.hidden = false;
+    }
     window.addEventListener('beforeinstallprompt', event => {
         event.preventDefault();
         installPrompt = event;
-        installButton.hidden = false;
+        if (installButton) installButton.hidden = false;
     });
     installButton.addEventListener('click', async () => {
-        if (!installPrompt) return;
-        installPrompt.prompt();
-        try { await installPrompt.userChoice; } catch (error) {}
+        if (!installPrompt) {
+            openInstallHelp();
+            return;
+        }
+        const promptEvent = installPrompt;
         installPrompt = null;
-        installButton.hidden = true;
+        promptEvent.prompt();
+        let accepted = false;
+        try {
+            accepted = (await promptEvent.userChoice).outcome === 'accepted';
+        } catch (error) {}
+        if (accepted) installButton.hidden = true;
     });
     window.addEventListener('appinstalled', () => {
         installPrompt = null;
-        installButton.hidden = true;
+        if (installButton) installButton.hidden = true;
+        closeInstallHelp();
     });
-
-    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) iosInstallHint.hidden = false;
 
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
