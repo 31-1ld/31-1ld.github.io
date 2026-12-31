@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'poleznye-ssylki-';
-const CACHE_NAME = CACHE_PREFIX + 'v10';
+const CACHE_NAME = CACHE_PREFIX + 'v11';
 const APP_SHELL = [
     './',
     './index.html',
@@ -21,21 +21,32 @@ const APP_SHELL = [
 self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then(cache => cache.addAll(APP_SHELL))
+            .then(cache => Promise.allSettled(
+                APP_SHELL.map(item => cache.add(new Request(item, { cache: 'reload' })))
+            ))
             .then(() => self.skipWaiting())
     );
 });
 
 self.addEventListener('activate', event => {
-    event.waitUntil(
-        caches.keys()
-            .then(keys => Promise.all(
-                keys
-                    .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
-                    .map(key => caches.delete(key))
-            ))
-            .then(() => self.clients.claim())
-    );
+    event.waitUntil((async () => {
+        const keys = await caches.keys();
+        const upgraded = keys.some(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME);
+        await Promise.all(
+            keys
+                .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+                .map(key => caches.delete(key))
+        );
+        await self.clients.claim();
+        if (!upgraded) return;
+        // An installed iOS PWA can keep its old document while the new worker
+        // activates. Reload those windows once so they get the fresh page.
+        const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        await Promise.all(pages.map(client => {
+            if (typeof client.navigate !== 'function') return;
+            return client.navigate(client.url).catch(() => {});
+        }));
+    })());
 });
 
 self.addEventListener('fetch', event => {
@@ -47,7 +58,9 @@ self.addEventListener('fetch', event => {
 
     if (request.mode === 'navigate') {
         event.respondWith(
-            fetch(request)
+            // GitHub Pages sends max-age=600. Bypass the browser HTTP cache:
+            // otherwise a resumed iOS PWA may keep an old page for a long time.
+            fetch(request, { cache: 'no-store' })
                 .then(response => {
                     if (response && response.ok) {
                         const copy = response.clone();

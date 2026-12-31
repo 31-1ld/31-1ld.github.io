@@ -758,9 +758,40 @@
         (() => {
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => {
-                    navigator.serviceWorker.register('./sw.js').catch(() => {});
+                    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
                 });
             }
+
+            // An installed PWA on iOS resumes a frozen page instead of loading
+            // it again. Refresh after returning from the background so changes
+            // saved through the admin appear on the main page.
+            (() => {
+                const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+                    window.navigator.standalone === true;
+                if (!standalone) return;
+
+                const reloadAfterHiddenMs = 15000;
+                let hiddenAt = 0;
+                let reloading = false;
+
+                function reloadPage() {
+                    if (reloading || !navigator.onLine) return;
+                    reloading = true;
+                    window.location.reload();
+                }
+
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'hidden') {
+                        hiddenAt = Date.now();
+                    } else if (hiddenAt && Date.now() - hiddenAt >= reloadAfterHiddenMs) {
+                        reloadPage();
+                    }
+                });
+                window.addEventListener('pageshow', event => {
+                    if (event.persisted) reloadPage();
+                });
+                window.addEventListener('online', reloadPage);
+            })();
 
             const installButton = document.getElementById('install-app');
             const installHelp = document.getElementById('install-help');
