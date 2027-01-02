@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'poleznye-ssylki-';
-const CACHE_NAME = CACHE_PREFIX + 'v27';
+const CACHE_NAME = CACHE_PREFIX + 'v33';
 const APP_SHELL = [
     './',
     './index.html',
@@ -17,7 +17,9 @@ const APP_SHELL = [
     './otvety-indigo-lechebniki.html',
     './otvety-akred-lechebniki.html',
     './otvety-zadachi-akred-lechebniki.html',
-    './situatsionnye-zadachi.html'
+    './situatsionnye-zadachi.html',
+    './situatsionnye-zadachi-lechebnoe-delo.html',
+    './tasks/index.json'
 ];
 
 self.addEventListener('install', event => {
