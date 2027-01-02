@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "tests": [
+    {
+      "id": "test-mdk-03-01-obshchiy-bt-2",
+      "title": "МДК 03.01 Диф.диагностика. Общий БТ №2",
+      "count": 804,
+      "file": "tests/test-mdk-03-01-obshchiy-bt-2.json"
+    },
+    {
+      "id": "test-pm04-profilaktika-2025",
+      "title": "2025 ПМ 04. Профилактическая деятельность",
+      "count": 822,
+      "file": "tests/test-pm04-profilaktika-2025.json"
+    },
+    {
+      "id": "test-pm03-neotlozhnaya-pomoshch",
+      "title": "ПМ 03. Неотложная медицинская помощь на догоспитальном этапе",
+      "count": 707,
+      "file": "tests/test-pm03-neotlozhnaya-pomoshch.json"
+    },
+    {
+      "id": "test-lechebnoe-delo-akkreditaciya",
+      "title": "Лечебное дело – Аккредитация (2338 - вопросов)",
+      "count": 2338,
+      "file": "tests/test-lechebnoe-delo-akkreditaciya.json"
+    },
+    {
+      "id": "test-anesteziologiya-spa-akkreditaciya",
+      "title": "Анестезиология СПА - Аккредитация (501 - вопросов)",
+      "count": 501,
+      "file": "tests/test-anesteziologiya-spa-akkreditaciya.json"
+    }
+  ]
+}
